@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
 import { StoreProvider, useStore } from './context/StoreContext'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -18,12 +18,7 @@ function Layout() {
       <ScrollToTop />
       <Header />
       <main className="site-main">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/shop" element={<ShopPage />} />
-          <Route path="/product/:id" element={<ProductPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Outlet />
       </main>
       <Footer />
       <ProductModal />
@@ -33,10 +28,23 @@ function Layout() {
   )
 }
 
+// A data router: needed for the shirt-flying page transitions
+const router = createBrowserRouter([
+  {
+    element: (
+      <StoreProvider>
+        <Layout />
+      </StoreProvider>
+    ),
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/shop', element: <ShopPage /> },
+      { path: '/product/:id', element: <ProductPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+])
+
 export default function App() {
-  return (
-    <StoreProvider>
-      <Layout />
-    </StoreProvider>
-  )
+  return <RouterProvider router={router} />
 }

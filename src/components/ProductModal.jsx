@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+﻿import { useEffect, useState } from 'react'
+import { Link, useViewTransitionState } from 'react-router-dom'
 import ColorDots from './ColorDots'
 import SizePicker from './SizePicker'
 import GarmentImage from './GarmentImage'
@@ -13,6 +13,9 @@ function ProductDetail({ product, initialColor, direction, onPrev, onNext, onAdd
   const [size, setSize] = useState(null)
   const [shake, setShake] = useState(false)
   const color = product.colors[colorIdx]
+  const href = `/product/${product.id}?color=${colorIdx}`
+  // while the page changes to this product, this photo flies across to it
+  const flying = useViewTransitionState(href)
 
   const handleAdd = () => {
     if (!size) {
@@ -39,6 +42,7 @@ function ProductDetail({ product, initialColor, direction, onPrev, onNext, onAdd
                 loading="eager"
                 alt={i === colorIdx ? `${product.name} in ${c.name}` : ''}
                 className={`detail__photo ${i === colorIdx ? 'is-active' : ''}`}
+                style={flying && i === colorIdx ? { viewTransitionName: 'garment' } : undefined}
               />
             ))}
           </div>
@@ -71,8 +75,8 @@ function ProductDetail({ product, initialColor, direction, onPrev, onNext, onAdd
         <button className={`add-btn ${size ? 'is-ready' : ''}`} onClick={handleAdd}>
           {size ? `Add to bag · $${priceFor(product, size)}` : 'Pick a size'}
         </button>
-        <Link className="detail__more" to={`/product/${product.id}?color=${colorIdx}`} onClick={onClose}>
-          See full details →
+        <Link className="detail__more" to={href} viewTransition onClick={onClose}>
+          See full details â†’
         </Link>
       </div>
     </div>

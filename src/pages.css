@@ -510,6 +510,147 @@ a.add-btn {
   line-height: 1.55;
 }
 
+/* ============ About (v2) ============ */
+.about2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(30px, 6vw, 90px);
+  align-items: center;
+}
+.about2__visual {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  border-radius: 32px;
+  background: radial-gradient(90% 80% at 50% 35%, #ffffff 0%, #e8edf4 70%, #dde3ec 100%);
+  box-shadow: 0 30px 60px -40px rgba(20, 30, 70, 0.45);
+  overflow: hidden;
+}
+.about2__rail {
+  position: absolute;
+  inset: 0;
+}
+.about2__bar {
+  position: absolute;
+  z-index: 2;
+  left: 8%;
+  right: 8%;
+  top: 9%;
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #eceef1, #8e939d 55%, #c4c7cd);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+}
+.about2__rail img {
+  position: absolute;
+  top: calc(9% - 2px);
+  left: 50%;
+  width: 40%;
+  transform-origin: 50% 0;
+  transform: translateX(calc(-50% + var(--k) * 72%));
+  filter: drop-shadow(0 18px 18px rgba(15, 20, 40, 0.22));
+  animation: aboutSway 4.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--k) * -1.3s);
+  transition: transform 0.8s var(--ease-out);
+}
+.about2__rail img:nth-child(3) {
+  z-index: 1;
+}
+@keyframes aboutSway {
+  from { rotate: -2.5deg; }
+  to { rotate: 2.5deg; }
+}
+.about2__visual:hover .about2__rail img {
+  transform: translateX(calc(-50% + var(--k) * 88%)) scale(1.04);
+}
+.about2__stamp {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  padding: 6px 18px 10px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-family: var(--script);
+  font-size: 30px;
+  line-height: 1;
+  transform: rotate(-6deg);
+  box-shadow: 0 12px 24px -10px rgba(20, 30, 90, 0.6);
+}
+.about2__story > p:not(.eyebrow) {
+  margin: 18px 0 0;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #3d4150;
+}
+.about2__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 30px;
+}
+.about2__stats div {
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 30px -26px rgba(20, 30, 70, 0.4);
+}
+.about2__stats strong {
+  display: block;
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+.about2__stats > div > span {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.about2__values {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.value2 {
+  display: flex;
+  gap: 14px;
+  padding: 26px 20px;
+  border-left: 1px solid var(--line);
+}
+.value2:first-child {
+  border-left: none;
+}
+.value2__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background 0.35s, color 0.35s, transform 0.5s var(--ease-spring);
+}
+.value2:hover .value2__icon {
+  background: var(--navy);
+  color: #fff;
+  transform: rotate(-12deg) scale(1.08);
+}
+.value2 h3 {
+  margin: 2px 0 4px;
+  font-size: 15px;
+}
+.value2 p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 /* ============ Newsletter ============ */
 .news {
   display: grid;
@@ -750,12 +891,36 @@ a.add-btn {
   animation: pdpSwing 2.2s ease-in-out both;
 }
 @keyframes pdpSwing {
-  0% { transform: rotate(6deg); opacity: 0; }
-  15% { opacity: 1; }
+  0% { transform: rotate(6deg); }
   35% { transform: rotate(-4deg); }
   60% { transform: rotate(2deg); }
   80% { transform: rotate(-1deg); }
   100% { transform: rotate(0); }
+}
+/* Hover: the shirt is tugged and turned on its hook, as if you were
+   straightening it. --tx/--ty are the pointer position (-0.5..0.5). */
+.pdp__tug {
+  --tx: 0;
+  --ty: 0;
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 2%;
+  transform: perspective(1100px) rotate(calc(var(--tx) * -9deg)) rotateY(calc(var(--tx) * 18deg))
+    rotateX(calc(var(--ty) * -8deg)) skewX(calc(var(--tx) * -2.5deg)) scaleY(calc(1 + var(--ty) * 0.03));
+  /* let go: it swings back with a little overshoot */
+  transition: transform 1.1s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.pdp__tug.is-held {
+  transition: transform 0.35s var(--ease-out);
+}
+.pdp__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+}
+.pdp__hit:active {
+  cursor: grabbing;
 }
 .pdp__img {
   position: absolute;
@@ -789,6 +954,13 @@ a.add-btn {
 }
 .pdp__thumb:hover {
   transform: translateY(-2px);
+}
+/* the little shirt swings on its hook when you point at it */
+.pdp__thumb img {
+  transform-origin: 50% 0;
+}
+.pdp__thumb:hover img {
+  animation: cardSwing 1.4s ease-in-out;
 }
 .pdp__thumb.is-active {
   border-color: var(--navy);
@@ -870,7 +1042,7 @@ a.add-btn {
   color: var(--muted);
 }
 .pdp__perks li::before {
-  content: 'âœ“ ';
+  content: '\2713  ';
   color: var(--navy);
   font-weight: 700;
 }
@@ -1011,6 +1183,31 @@ a.add-btn {
   filter: drop-shadow(0 22px 22px rgba(15, 20, 40, 0.26));
 }
 
+/* ============ Page change: the shirt flies from its card to the product page ============ */
+::view-transition-group(garment) {
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.2, 1);
+}
+::view-transition-old(garment),
+::view-transition-new(garment) {
+  animation-duration: 0.75s;
+  height: 100%;
+  object-fit: contain;
+}
+/* the rest of the page fades and lifts a little */
+::view-transition-old(root) {
+  animation: vtOut 0.35s ease both;
+}
+::view-transition-new(root) {
+  animation: vtIn 0.55s var(--ease-out) 0.15s both;
+}
+@keyframes vtOut {
+  to { opacity: 0; transform: scale(0.985); }
+}
+@keyframes vtIn {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
 /* ============ Responsive ============ */
 @media (max-width: 1080px) {
   .grid {
@@ -1020,6 +1217,7 @@ a.add-btn {
 @media (max-width: 900px) {
   .cats,
   .about,
+  .about2,
   .values,
   .news,
   .studio,
@@ -1028,6 +1226,12 @@ a.add-btn {
   }
   .footer__grid {
     grid-template-columns: 1fr 1fr;
+  }
+  .about2__values {
+    grid-template-columns: 1fr 1fr;
+  }
+  .value2:nth-child(3) {
+    border-left: none;
   }
   .pdp__gallery {
     position: static;

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import GarmentImage from '../components/GarmentImage'
 import ColorDots from '../components/ColorDots'
@@ -23,6 +23,26 @@ function ProductView({ product, initialColor }) {
   const [qty, setQty] = useState(1)
   const [shake, setShake] = useState(false)
   const color = product.colors[colorIdx]
+  const tugRef = useRef(null)
+
+  // Mouse position on the stage, -0.5..0.5 each way, drives the tug
+  const tug = (e) => {
+    const el = tugRef.current
+    if (!el) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width - 0.5
+    const y = (e.clientY - r.top) / r.height - 0.5
+    el.classList.add('is-held')
+    el.style.setProperty('--tx', x.toFixed(3))
+    el.style.setProperty('--ty', y.toFixed(3))
+  }
+  const release = () => {
+    const el = tugRef.current
+    if (!el) return
+    el.classList.remove('is-held')
+    el.style.setProperty('--tx', 0)
+    el.style.setProperty('--ty', 0)
+  }
 
   const add = () => {
     if (!size) {
@@ -46,16 +66,22 @@ function ProductView({ product, initialColor }) {
             <span className="pdp__rail" aria-hidden="true" />
             {product.badge && <span className="card__badge">{product.badge}</span>}
             <div className="pdp__swing" key={product.id}>
-              {product.colors.map((c, i) => (
-                <GarmentImage
-                  key={c.key}
-                  image={c.image}
-                  loading="eager"
-                  alt={i === colorIdx ? `${product.name} in ${c.name}` : ''}
-                  className={`pdp__img ${i === colorIdx ? 'is-active' : ''}`}
-                />
-              ))}
+              {/* follows the mouse: the shirt gets tugged and turned on its hook */}
+              <div className="pdp__tug" ref={tugRef}>
+                {product.colors.map((c, i) => (
+                  <GarmentImage
+                    key={c.key}
+                    image={c.image}
+                    loading="eager"
+                    alt={i === colorIdx ? `${product.name} in ${c.name}` : ''}
+                    className={`pdp__img ${i === colorIdx ? 'is-active' : ''}`}
+                    style={i === colorIdx ? { viewTransitionName: 'garment' } : undefined}
+                  />
+                ))}
+              </div>
             </div>
+            {/* the hover area covers the whole stage */}
+            <div className="pdp__hit" onPointerMove={tug} onPointerLeave={release} aria-hidden="true" />
           </div>
           {/* every colourway as a thumbnail */}
           <div className="pdp__thumbs" role="radiogroup" aria-label="Colour">
