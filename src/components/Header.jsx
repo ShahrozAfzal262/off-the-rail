@@ -1,7 +1,21 @@
 import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useStore } from '../context/StoreContext'
 
-export default function Header({ bagCount, onOpenBag }) {
+const LINKS = [
+  { to: '/shop', label: 'Shop all' },
+  { to: '/shop?category=graphic', label: 'Graphic' },
+  { to: '/shop?category=essentials', label: 'Essentials' },
+  { to: '/#about', label: 'About' },
+]
+
+export default function Header() {
+  const { bagCount, openBag } = useStore()
   const [bump, setBump] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const location = useLocation()
+
+  useEffect(() => setMenu(false), [location])
 
   // Little bounce on the bag every time something is added
   useEffect(() => {
@@ -12,23 +26,31 @@ export default function Header({ bagCount, onOpenBag }) {
   }, [bagCount])
 
   return (
-    <header className="header">
-      <a href="#outro" className="header__side">
-        About
-      </a>
+    <header className={`header ${menu ? 'menu-open' : ''}`}>
+      <nav className="header__nav" aria-label="Main">
+        <button className="menu-btn" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Menu">
+          <span />
+          <span />
+        </button>
+        {LINKS.slice(0, 2).map((l) => (
+          <NavLink key={l.to} to={l.to} className="header__side" end>
+            {l.label}
+          </NavLink>
+        ))}
+      </nav>
 
-      <a href="#top" className="logo" aria-label="Off the Rail home">
+      <Link to="/" className="logo" aria-label="Off the Rail home">
         <span className="logo__off">Off the</span>
         <span className="logo__rail">Rail</span>
-      </a>
+      </Link>
 
       <div className="header__right">
-        <a href="#outro" className="header__side">
-          Contact
-        </a>
+        <Link to="/#about" className="header__side">
+          About
+        </Link>
         <button
           className={`bag-btn ${bump ? 'is-bumping' : ''}`}
-          onClick={onOpenBag}
+          onClick={openBag}
           aria-label={`Open bag, ${bagCount} items`}
         >
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
@@ -42,6 +64,15 @@ export default function Header({ bagCount, onOpenBag }) {
           </svg>
           {bagCount > 0 && <span className="bag-btn__count">{bagCount}</span>}
         </button>
+      </div>
+
+      {/* phone menu */}
+      <div className="mobile-menu" aria-hidden={!menu}>
+        {LINKS.map((l) => (
+          <Link key={l.to} to={l.to}>
+            {l.label}
+          </Link>
+        ))}
       </div>
     </header>
   )

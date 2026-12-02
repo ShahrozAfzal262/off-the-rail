@@ -1,106 +1,172 @@
-// Garments are real photos with the background removed (public/images/garments).
-// A colour either has its own photo, or a `tint` laid over the photo so the
-// real folds and shading stay. `blend` says how the tint mixes in:
-//   multiply (default) for white tees, screen to lift a black tee into a
-//   colour, color to swap the hue of a coloured tee and keep its light.
-const img = (name) => `/images/garments/${name}.webp`
+// Every colourway is its own photo in public/images/garments, named
+// <product id>-<colour key>.webp: the real garment, background removed,
+// hanging on its wooden hanger.
+const img = (id, key) => `/images/garments/${id}-${key}.webp`
+const c = (id, key, name, hex) => ({ key, name, hex, image: img(id, key) })
 
 export const SIZES = ['S', 'M', 'L', 'XL']
 
+export const CATEGORIES = [
+  { id: 'graphic', name: 'Graphic tees', blurb: 'Screen-printed artwork, one colour, soft hand.' },
+  { id: 'essentials', name: 'Essentials', blurb: 'Plain, heavy, made to be worn every day.' },
+  { id: 'long-sleeve', name: 'Long sleeves', blurb: 'For the first cold morning.' },
+]
+
+const FABRIC = {
+  W1: 'Mid-weight 200 gsm combed cotton. Regular fit, true to size.',
+  B1: 'Heavyweight 240 gsm cotton. Boxy fit with a dropped shoulder.',
+  H1: 'Marled slub cotton, 180 gsm. Relaxed fit with rolled sleeves.',
+  L1: 'Heavyweight 240 gsm cotton with ribbed cuffs. Regular fit.',
+  LC: 'Mid-weight 200 gsm cotton. Regular fit, true to size.',
+}
+
 export const products = [
   {
-    id: 'studio-tee',
-    name: 'Studio Tee',
-    category: 'Tees',
-    prices: { S: 28, M: 33, L: 38, XL: 45 },
-    description: 'Our cleanest blank. Mid-weight cotton, straight hem, no branding at all.',
+    id: 'rail-script-tee',
+    name: 'Rail Script Tee',
+    category: 'graphic',
+    badge: 'New',
+    description: 'Our name in a flowing hand-drawn script, screen-printed across the chest in deep navy ink.',
+    fabric: FABRIC.W1,
     sizes: ['S', 'M', 'L', 'XL'],
+    prices: { S: 34, M: 38, L: 42, XL: 48 },
     colors: [
-      { name: 'Chalk', hex: '#f4f3ef', image: img('studio-tee') },
-      { name: 'Crimson', hex: '#b3263a', image: img('studio-tee'), tint: '#c22a40' },
-      { name: 'Mustard', hex: '#d9a62e', image: img('studio-tee'), tint: '#e0ab2f' },
-      { name: 'Forest', hex: '#2f5d45', image: img('studio-tee'), tint: '#356a4e' },
-      { name: 'Navy', hex: '#24315f', image: img('studio-tee'), tint: '#2b3a70' },
+      c('rail-script-tee', 'chalk', 'Chalk', '#f3f2ee'),
+      c('rail-script-tee', 'sand', 'Sand', '#d8c7a6'),
+      c('rail-script-tee', 'sky', 'Sky', '#a9c5e4'),
+    ],
+  },
+  {
+    id: 'zero-five-tee',
+    name: 'Zero Five Tee',
+    category: 'graphic',
+    badge: 'Bestseller',
+    description: 'A varsity-style 05 with an outlined edge, printed in cream on heavyweight cotton.',
+    fabric: FABRIC.B1,
+    sizes: ['S', 'M', 'L', 'XL'],
+    prices: { S: 39, M: 44, L: 49, XL: 56 },
+    colors: [
+      c('zero-five-tee', 'ink', 'Ink', '#141414'),
+      c('zero-five-tee', 'navy', 'Navy', '#24315f'),
+      c('zero-five-tee', 'burgundy', 'Burgundy', '#5c1e2c'),
+    ],
+  },
+  {
+    id: 'sun-club-tee',
+    name: 'Sun Club Tee',
+    category: 'graphic',
+    badge: 'New',
+    description: 'A setting sun over the water and an arched SUN CLUB, printed in warm rust.',
+    fabric: FABRIC.W1,
+    sizes: ['S', 'M', 'L', 'XL'],
+    prices: { S: 36, M: 40, L: 45, XL: 52 },
+    colors: [
+      c('sun-club-tee', 'sand', 'Sand', '#dccbaa'),
+      c('sun-club-tee', 'chalk', 'Chalk', '#f3f2ee'),
+      c('sun-club-tee', 'peach', 'Peach', '#efc3a3'),
     ],
   },
   {
     id: 'heather-tee',
     name: 'Heather Tee',
-    category: 'Tees',
+    category: 'essentials',
+    description: 'Marled slub cotton with rolled sleeves and a tiny woven label at the neck.',
+    fabric: FABRIC.H1,
+    sizes: ['S', 'M', 'L'],
     prices: { S: 33, M: 51, L: 63, XL: 89 },
-    description: 'Marled slub cotton with rolled sleeves and a tiny woven label.',
-    sizes: ['S', 'M', 'L'],
     colors: [
-      { name: 'Heather Blue', hex: '#8fa6c2', image: img('heather-tee') },
-      { name: 'Heather Rose', hex: '#c99aa3', image: img('heather-tee'), tint: '#d08a98', blend: 'color' },
-      { name: 'Heather Sage', hex: '#9fb39a', image: img('heather-tee'), tint: '#8fb486', blend: 'color' },
+      c('heather-tee', 'heather-blue', 'Heather Blue', '#8fa6c2'),
+      c('heather-tee', 'heather-grey', 'Heather Grey', '#a5a8ad'),
+      c('heather-tee', 'heather-rose', 'Heather Rose', '#c99aa5'),
     ],
   },
   {
-    id: 'petal-tee',
-    name: 'Petal Print Tee',
-    category: 'Tees',
-    prices: { S: 37, M: 42, L: 49, XL: 58 },
-    description: 'All-over petal print on a washed coral base. Relaxed and drapey.',
-    sizes: ['M', 'L', 'XL'],
-    colors: [
-      { name: 'Coral', hex: '#e8756b', image: img('petal-tee') },
-      { name: 'Lilac', hex: '#a993d6', image: img('petal-tee'), tint: '#9b7fe0', blend: 'color' },
-      { name: 'Mint', hex: '#7cc7a6', image: img('petal-tee'), tint: '#5fcf9c', blend: 'color' },
-    ],
-  },
-  {
-    id: 'everyday-tee',
-    name: 'Everyday Tee',
-    category: 'Tees',
-    prices: { S: 29, M: 34, L: 39, XL: 46 },
-    description: 'Heavyweight cotton with a clean crew neck. The one you reach for first.',
+    id: 'low-tide-tee',
+    name: 'Low Tide Tee',
+    category: 'graphic',
+    description: 'Rolling waves inside a circle, LOW TIDE underneath. Printed in ocean blue.',
+    fabric: FABRIC.W1,
     sizes: ['S', 'M', 'L', 'XL'],
+    prices: { S: 36, M: 40, L: 45, XL: 52 },
     colors: [
-      { name: 'Chalk', hex: '#f4f3ef', image: img('everyday-tee') },
-      { name: 'Burgundy', hex: '#7b2230', image: img('everyday-tee'), tint: '#8a2433' },
-      { name: 'Sky', hex: '#8fb8e6', image: img('everyday-tee'), tint: '#8fb8e6' },
-      { name: 'Olive', hex: '#6a6a36', image: img('everyday-tee'), tint: '#76763c' },
-      { name: 'Slate', hex: '#4d5361', image: img('everyday-tee'), tint: '#565d6c' },
+      c('low-tide-tee', 'chalk', 'Chalk', '#f3f2ee'),
+      c('low-tide-tee', 'sky', 'Sky', '#b3cde8'),
+      c('low-tide-tee', 'sage', 'Sage', '#b2c2a6'),
     ],
   },
   {
-    id: 'logo-tee',
+    id: 'studio-tee',
+    name: 'Studio Tee',
+    category: 'essentials',
+    badge: 'Bestseller',
+    description: 'Our cleanest blank. Mid-weight cotton, straight hem, no branding anywhere.',
+    fabric: FABRIC.W1,
+    sizes: ['S', 'M', 'L', 'XL'],
+    prices: { S: 28, M: 33, L: 38, XL: 45 },
+    colors: [
+      c('studio-tee', 'chalk', 'Chalk', '#f3f2ee'),
+      c('studio-tee', 'sand', 'Sand', '#d8c7a6'),
+      c('studio-tee', 'sky', 'Sky', '#a9c5e4'),
+      c('studio-tee', 'sage', 'Sage', '#a9ba9d'),
+      c('studio-tee', 'crimson', 'Crimson', '#b12b3d'),
+      c('studio-tee', 'navy', 'Navy', '#2b3864'),
+    ],
+  },
+  {
+    id: 'seal-tee',
     name: 'Seal Tee',
-    category: 'Tees',
-    prices: { S: 30, M: 34, L: 41, XL: 49 },
-    description: 'Boxy fit with a small circular seal printed on the chest.',
+    category: 'graphic',
+    description: 'A small round seal with a hanger at its centre, printed on the left chest.',
+    fabric: FABRIC.B1,
     sizes: ['M', 'L', 'XL'],
+    prices: { S: 30, M: 34, L: 41, XL: 49 },
     colors: [
-      { name: 'Ink', hex: '#151515', image: img('logo-tee-ink') },
-      { name: 'Navy', hex: '#1f2d5c', image: img('logo-tee-ink'), tint: '#1f2f66', blend: 'screen' },
-      { name: 'Forest', hex: '#1f4a35', image: img('logo-tee-ink'), tint: '#1d4a33', blend: 'screen' },
-    ],
-  },
-  {
-    id: 'script-crew',
-    name: 'Script Crew',
-    category: 'Tees',
-    prices: { S: 36, M: 42, L: 48, XL: 55 },
-    description: 'Spaced-out lettering across the chest on a soft, pre-washed tee.',
-    sizes: ['S', 'M', 'L'],
-    colors: [
-      { name: 'Ink', hex: '#151515', image: img('script-crew-ink') },
-      { name: 'Charcoal', hex: '#3d4048', image: img('script-crew-ink'), tint: '#3a3d45', blend: 'screen' },
-      { name: 'Wine', hex: '#5a1f2c', image: img('script-crew-ink'), tint: '#5c1a2a', blend: 'screen' },
+      c('seal-tee', 'ink', 'Ink', '#141414'),
+      c('seal-tee', 'forest', 'Forest', '#244e3a'),
+      c('seal-tee', 'charcoal', 'Charcoal', '#4c5059'),
     ],
   },
   {
     id: 'lucky-cat-tee',
     name: 'Lucky Cat Tee',
-    category: 'Tees',
-    prices: { S: 39, M: 45, L: 52, XL: 60 },
-    description: 'Bold two-colour screen print on a sand-coloured mid-weight tee.',
+    category: 'graphic',
+    description: 'Bold two-colour screen print of a waving lucky cat. The print stays blue on every colour.',
+    fabric: FABRIC.LC,
     sizes: ['S', 'M', 'L', 'XL'],
+    prices: { S: 39, M: 45, L: 52, XL: 60 },
     colors: [
-      { name: 'Sand', hex: '#ddd2c0', image: img('lucky-cat-tee') },
-      { name: 'Peach', hex: '#efc2a6', image: img('lucky-cat-tee'), tint: '#f0b48c', blend: 'color' },
-      { name: 'Seafoam', hex: '#b9dccf', image: img('lucky-cat-tee'), tint: '#9fdcc6', blend: 'color' },
+      c('lucky-cat-tee', 'sand', 'Sand', '#ddd2c0'),
+      c('lucky-cat-tee', 'peach', 'Peach', '#efc0a0'),
+      c('lucky-cat-tee', 'seafoam', 'Seafoam', '#a8dcc8'),
+    ],
+  },
+  {
+    id: 'heavyweight-tee',
+    name: 'Heavyweight Tee',
+    category: 'essentials',
+    description: 'Thick, boxy and built to last. The plain tee that keeps its shape for years.',
+    fabric: FABRIC.B1,
+    sizes: ['S', 'M', 'L', 'XL'],
+    prices: { S: 35, M: 39, L: 44, XL: 50 },
+    colors: [
+      c('heavyweight-tee', 'ink', 'Ink', '#141414'),
+      c('heavyweight-tee', 'navy', 'Navy', '#24315f'),
+      c('heavyweight-tee', 'forest', 'Forest', '#244e3a'),
+    ],
+  },
+  {
+    id: 'rail-long-sleeve',
+    name: 'Rail Long Sleeve',
+    category: 'long-sleeve',
+    badge: 'New',
+    description: 'Heavyweight long sleeve with a small OFF THE RAIL wordmark across the chest.',
+    fabric: FABRIC.L1,
+    sizes: ['S', 'M', 'L', 'XL'],
+    prices: { S: 48, M: 54, L: 59, XL: 66 },
+    colors: [
+      c('rail-long-sleeve', 'ink', 'Ink', '#141414'),
+      c('rail-long-sleeve', 'charcoal', 'Charcoal', '#4c5059'),
+      c('rail-long-sleeve', 'navy', 'Navy', '#24315f'),
     ],
   },
 ]
@@ -110,18 +176,20 @@ export const products = [
 export const priceFor = (product, size) => product.prices[size]
 for (const p of products) p.price = Math.min(...p.sizes.map((sz) => p.prices[sz]))
 
-// What hangs on the rail, in order: a product plus which colour it shows.
-// Only tees here; colour variants get their own hanger, like a real rail.
+export const getProduct = (id) => products.find((p) => p.id === id)
+export const categoryName = (id) => CATEGORIES.find((c) => c.id === id)?.name ?? ''
+
+// What hangs on the rail in the hero, in order: a product and the colour it shows.
 export const railItems = [
-  ['script-crew', 0],
   ['studio-tee', 0],
+  ['zero-five-tee', 0],
+  ['sun-club-tee', 0],
   ['heather-tee', 0],
-  ['studio-tee', 1],
-  ['logo-tee', 0],
-  ['petal-tee', 0],
+  ['rail-script-tee', 0],
+  ['seal-tee', 1],
+  ['low-tide-tee', 1],
   ['lucky-cat-tee', 0],
-  ['studio-tee', 2],
-  ['everyday-tee', 2],
-  ['studio-tee', 3],
-  ['everyday-tee', 3],
-].map(([id, colorIdx]) => ({ product: products.find((p) => p.id === id), colorIdx }))
+  ['heavyweight-tee', 2],
+  ['studio-tee', 4],
+  ['rail-long-sleeve', 0],
+].map(([id, colorIdx]) => ({ product: getProduct(id), colorIdx }))

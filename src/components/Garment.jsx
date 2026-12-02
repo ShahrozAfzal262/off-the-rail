@@ -1,8 +1,7 @@
-import Hanger from './Hanger'
 import GarmentImage from './GarmentImage'
 
-// One piece on the rail, facing you. When it becomes the active piece it
-// grows on its hanger and the rail makes room for it.
+// One piece on the rail, on its own wooden hanger. It hangs side-on until
+// it is the active piece, then turns to face you and the rail makes room.
 export default function Garment({ product, colorIdx, index, isActive, onOpen, onActivate }) {
   const color = product.colors[colorIdx]
 
@@ -20,8 +19,7 @@ export default function Garment({ product, colorIdx, index, isActive, onOpen, on
         aria-pressed={isActive}
       >
         <div className="garment-sway">
-          <Hanger />
-          <GarmentImage className="garment__pic" image={color.image} tint={color.tint} blend={color.blend} />
+          <GarmentImage className="garment__pic" image={color.image} loading="eager" />
         </div>
       </button>
     </li>

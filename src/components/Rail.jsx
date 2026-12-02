@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import Garment from './Garment'
+import { useStore } from '../context/StoreContext'
 
 // The hero: one rail, every piece hanging side-on. Nothing faces you until
 // you point at a piece; then it turns round and the caption follows it.
-export default function Rail({ items, onOpen }) {
+export default function Rail({ items }) {
+  const { openQuickView } = useStore()
+  const onOpen = (i) => openQuickView(items, i, items[i].colorIdx)
   const [active, setActive] = useState(null)
   const wrapRef = useRef(null)
   const current = active === null ? null : items[active]

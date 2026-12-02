@@ -1,8 +1,13 @@
 import { useEffect } from 'react'
-import GarmentImage from './GarmentImage'
+import { Link } from 'react-router-dom'
+import { useStore } from '../context/StoreContext'
 
-export default function BagDrawer({ open, items, onClose, onChangeQty, onRemove }) {
-  const subtotal = items.reduce((sum, it) => sum + it.price * it.qty, 0)
+const FREE_SHIPPING = 60
+
+export default function BagDrawer() {
+  const { bag, bagOpen: open, closeBag: onClose, changeQty, removeItem } = useStore()
+  const subtotal = bag.reduce((sum, it) => sum + it.price * it.qty, 0)
+  const toFree = Math.max(0, FREE_SHIPPING - subtotal)
 
   useEffect(() => {
     if (!open) return
@@ -24,40 +29,54 @@ export default function BagDrawer({ open, items, onClose, onChangeQty, onRemove 
           </button>
         </div>
 
-        {items.length === 0 ? (
+        {bag.length === 0 ? (
           <div className="drawer__empty">
             <p>Your bag is empty.</p>
-            <button className="link-btn" onClick={onClose}>
-              Back to the rail
-            </button>
+            <Link className="pill-link" to="/shop" onClick={onClose}>
+              Shop the rail
+            </Link>
           </div>
         ) : (
           <>
+            <div className="drawer__ship">
+              {toFree > 0 ? (
+                <>
+                  Add <strong>${toFree}</strong> more for free delivery
+                </>
+              ) : (
+                <>You&rsquo;ve got free delivery</>
+              )}
+              <span className="drawer__bar">
+                <span style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING) * 100)}%` }} />
+              </span>
+            </div>
             <ul className="drawer__items">
-              {items.map((it) => (
+              {bag.map((it) => (
                 <li key={it.key} className="bag-item">
-                  <GarmentImage className="bag-item__img" image={it.image} tint={it.tint} blend={it.blend} />
+                  <Link to={`/product/${it.id}?color=${it.colorIdx}`} onClick={onClose} className="bag-item__img">
+                    <img src={it.image} alt="" />
+                  </Link>
                   <div className="bag-item__info">
-                    <p className="bag-item__name">
-                      <em>{it.name}</em>
-                    </p>
+                    <Link to={`/product/${it.id}?color=${it.colorIdx}`} onClick={onClose} className="bag-item__name">
+                      {it.name}
+                    </Link>
                     <p className="bag-item__meta">
                       <span className="mini-dot" style={{ '--dot': it.hex }} />
                       {it.color} · {it.size}
                     </p>
                     <div className="qty">
-                      <button onClick={() => onChangeQty(it.key, -1)} aria-label="Decrease quantity">
+                      <button onClick={() => changeQty(it.key, -1)} aria-label="Decrease quantity">
                         −
                       </button>
                       <span>{it.qty}</span>
-                      <button onClick={() => onChangeQty(it.key, 1)} aria-label="Increase quantity">
+                      <button onClick={() => changeQty(it.key, 1)} aria-label="Increase quantity">
                         +
                       </button>
                     </div>
                   </div>
                   <div className="bag-item__right">
                     <span>${it.price * it.qty}</span>
-                    <button className="link-btn" onClick={() => onRemove(it.key)}>
+                    <button className="link-btn" onClick={() => removeItem(it.key)}>
                       Remove
                     </button>
                   </div>
@@ -69,8 +88,8 @@ export default function BagDrawer({ open, items, onClose, onChangeQty, onRemove 
                 <span>Subtotal</span>
                 <strong>${subtotal}</strong>
               </div>
-              <button className="add-btn">Checkout</button>
-              <p className="drawer__note">Shipping calculated at checkout.</p>
+              <button className="add-btn is-ready">Checkout</button>
+              <p className="drawer__note">Taxes and delivery calculated at checkout.</p>
             </div>
           </>
         )}

@@ -1,116 +1,42 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { railItems, priceFor } from './data/products'
+import { Route, Routes } from 'react-router-dom'
+import { StoreProvider, useStore } from './context/StoreContext'
 import Header from './components/Header'
-import Rail from './components/Rail'
+import Footer from './components/Footer'
 import ProductModal from './components/ProductModal'
 import BagDrawer from './components/BagDrawer'
 import Toast from './components/Toast'
-import Marquee from './components/Marquee'
-import Outro from './components/Outro'
+import ScrollToTop from './components/ScrollToTop'
+import HomePage from './pages/HomePage'
+import ShopPage from './pages/ShopPage'
+import ProductPage from './pages/ProductPage'
+import NotFoundPage from './pages/NotFoundPage'
 
-const BAG_KEY = 'off-the-rail-bag'
-const railProducts = railItems.map((it) => it.product)
-
-function loadBag() {
-  try {
-    return JSON.parse(localStorage.getItem(BAG_KEY)) || []
-  } catch {
-    return []
-  }
+function Layout() {
+  const { quickView } = useStore()
+  return (
+    <div id="top" className={quickView ? 'is-blurred' : ''}>
+      <ScrollToTop />
+      <Header />
+      <main className="site-main">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/product/:id" element={<ProductPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+      <Footer />
+      <ProductModal />
+      <BagDrawer />
+      <Toast />
+    </div>
+  )
 }
 
 export default function App() {
-  const [openIndex, setOpenIndex] = useState(null)
-  const [bag, setBag] = useState(loadBag)
-  const [bagOpen, setBagOpen] = useState(false)
-  const [toast, setToast] = useState(null)
-  const toastTimer = useRef()
-
-  useEffect(() => {
-    localStorage.setItem(BAG_KEY, JSON.stringify(bag))
-  }, [bag])
-
-  const openProduct = (index) => setOpenIndex(index)
-
-  const navigate = (dir) => {
-    setOpenIndex((i) => (i + dir + railItems.length) % railItems.length)
-  }
-
-  const addToBag = useCallback((product, colorIdx, size) => {
-    const color = product.colors[colorIdx]
-    const key = `${product.id}-${color.name}-${size}`
-    setBag((items) => {
-      const existing = items.find((it) => it.key === key)
-      if (existing) return items.map((it) => (it.key === key ? { ...it, qty: it.qty + 1 } : it))
-      return [
-        ...items,
-        {
-          key,
-          name: product.name,
-          price: priceFor(product, size),
-          color: color.name,
-          hex: color.hex,
-          image: color.image,
-          tint: color.tint,
-          blend: color.blend,
-          size,
-          qty: 1,
-        },
-      ]
-    })
-    setToast({ name: product.name, color: color.name, size, image: color.image, tint: color.tint })
-    clearTimeout(toastTimer.current)
-    toastTimer.current = setTimeout(() => setToast(null), 4500)
-  }, [])
-
-  const changeQty = (key, delta) =>
-    setBag((items) =>
-      items
-        .map((it) => (it.key === key ? { ...it, qty: it.qty + delta } : it))
-        .filter((it) => it.qty > 0)
-    )
-
-  const removeItem = (key) => setBag((items) => items.filter((it) => it.key !== key))
-
-  const bagCount = bag.reduce((n, it) => n + it.qty, 0)
-
   return (
-    <div id="top" className={openIndex !== null ? 'is-blurred' : ''}>
-      {/* the store fills exactly one screen, like the reference */}
-      <div className="store">
-        <Header bagCount={bagCount} onOpenBag={() => setBagOpen(true)} />
-        <main>
-          <Rail items={railItems} onOpen={openProduct} />
-        </main>
-        <Marquee />
-      </div>
-      <Outro items={railItems} />
-
-      {openIndex !== null && (
-        <ProductModal
-          products={railProducts}
-          index={openIndex}
-          initialColor={railItems[openIndex].colorIdx}
-          onClose={() => setOpenIndex(null)}
-          onNavigate={navigate}
-          onAdd={addToBag}
-        />
-      )}
-
-      <BagDrawer
-        open={bagOpen}
-        items={bag}
-        onClose={() => setBagOpen(false)}
-        onChangeQty={changeQty}
-        onRemove={removeItem}
-      />
-      <Toast
-        toast={toast}
-        onViewBag={() => {
-          setOpenIndex(null)
-          setBagOpen(true)
-        }}
-      />
-    </div>
+    <StoreProvider>
+      <Layout />
+    </StoreProvider>
   )
 }

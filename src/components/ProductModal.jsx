@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import ColorDots from './ColorDots'
 import SizePicker from './SizePicker'
-import Hanger from './Hanger'
 import GarmentImage from './GarmentImage'
 import { priceFor } from '../data/products'
+import { useStore } from '../context/StoreContext'
 
-// Detail view from the reference: no panel, the whole store blurs and the
-// piece floats in the middle on its hanger, with arrows either side.
-function ProductDetail({ product, initialColor, direction, onPrev, onNext, onAdd }) {
+// Quick view from the reference: the whole store blurs and the piece floats
+// in the middle on its hanger, with arrows either side.
+function ProductDetail({ product, initialColor, direction, onPrev, onNext, onAdd, onClose }) {
   const [colorIdx, setColorIdx] = useState(initialColor)
   const [size, setSize] = useState(null)
   const [shake, setShake] = useState(false)
@@ -29,16 +30,12 @@ function ProductDetail({ product, initialColor, direction, onPrev, onNext, onAdd
           ‹
         </button>
 
-        {/* turns in like a piece on a hanger */}
         <div className={`detail__piece detail__piece--${direction}`}>
-          <Hanger />
           <div className="detail__photos">
-            {/* every colour is stacked so a swap crossfades */}
             {product.colors.map((c, i) => (
               <GarmentImage
-                key={c.name}
+                key={c.key}
                 image={c.image}
-                tint={c.tint} blend={c.blend}
                 loading="eager"
                 alt={i === colorIdx ? `${product.name} in ${c.name}` : ''}
                 className={`detail__photo ${i === colorIdx ? 'is-active' : ''}`}
@@ -58,7 +55,8 @@ function ProductDetail({ product, initialColor, direction, onPrev, onNext, onAdd
         </h2>
         <p className="detail__desc">{product.description}</p>
         <p className="detail__price">
-          {size ? `$${priceFor(product, size)}` : `From $${product.price}`} <span>· {size ? `Size ${size}` : 'In stock'}</span>
+          {size ? `$${priceFor(product, size)}` : `From $${product.price}`}{' '}
+          <span>· {size ? `Size ${size}` : 'In stock'}</span>
         </p>
 
         <div className="detail__row">
@@ -73,23 +71,28 @@ function ProductDetail({ product, initialColor, direction, onPrev, onNext, onAdd
         <button className={`add-btn ${size ? 'is-ready' : ''}`} onClick={handleAdd}>
           {size ? `Add to bag · $${priceFor(product, size)}` : 'Pick a size'}
         </button>
+        <Link className="detail__more" to={`/product/${product.id}?color=${colorIdx}`} onClick={onClose}>
+          See full details →
+        </Link>
       </div>
     </div>
   )
 }
 
-export default function ProductModal({ products, index, initialColor = 0, onClose, onNavigate, onAdd }) {
+export default function ProductModal() {
+  const { quickView, moveQuickView, closeQuickView, addToBag } = useStore()
   const [direction, setDirection] = useState('in')
-  const product = products[index]
+  const open = !!quickView
 
   const go = (dir) => {
     setDirection(dir > 0 ? 'next' : 'prev')
-    onNavigate(dir)
+    moveQuickView(dir)
   }
 
   useEffect(() => {
+    if (!open) return
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') closeQuickView()
       if (e.key === 'ArrowRight') go(1)
       if (e.key === 'ArrowLeft') go(-1)
     }
@@ -101,21 +104,29 @@ export default function ProductModal({ products, index, initialColor = 0, onClos
     }
   })
 
+  useEffect(() => {
+    if (!open) setDirection('in')
+  }, [open])
+
+  if (!open) return null
+  const item = quickView.list[quickView.index]
+  const initial = quickView.colorIdx || item.colorIdx || 0
+
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={onClose}>
-      <button className="modal__close" onClick={onClose}>
+    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={closeQuickView}>
+      <button className="modal__close" onClick={closeQuickView}>
         Close <span aria-hidden="true">×</span>
       </button>
-
       <div className="modal__content" onClick={(e) => e.stopPropagation()}>
         <ProductDetail
-          key={index}
-          product={product}
-          initialColor={initialColor}
+          key={quickView.index}
+          product={item.product}
+          initialColor={initial}
           direction={direction}
           onPrev={() => go(-1)}
           onNext={() => go(1)}
-          onAdd={onAdd}
+          onAdd={addToBag}
+          onClose={closeQuickView}
         />
       </div>
     </div>
