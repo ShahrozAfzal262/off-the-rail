@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import GarmentImage from '../components/GarmentImage'
 import ColorDots from '../components/ColorDots'
@@ -24,24 +24,53 @@ function ProductView({ product, initialColor }) {
   const [shake, setShake] = useState(false)
   const color = product.colors[colorIdx]
   const tugRef = useRef(null)
+  // Spring physics for the tug: the shirt eases after the mouse, and when
+  // let go it swings back and settles like something really hanging.
+  // x, y: tug (-0.5..0.5); h: how "held" it is (0..1, lifts it off the wall)
+  const spring = useRef({ x: 0, y: 0, h: 0, vx: 0, vy: 0, vh: 0, tx: 0, ty: 0, th: 0, raf: 0 })
 
-  // Mouse position on the stage, -0.5..0.5 each way, drives the tug
+  const run = () => {
+    const s = spring.current
+    if (s.raf) return
+    const step = () => {
+      const k = s.th ? 0.055 : 0.035 // follow gently, swing back softer
+      const damp = s.th ? 0.8 : 0.9 // let go: less friction, so it sways
+      s.vx = (s.vx + (s.tx - s.x) * k) * damp
+      s.vy = (s.vy + (s.ty - s.y) * k) * damp
+      s.vh = (s.vh + (s.th - s.h) * 0.06) * 0.78
+      s.x += s.vx
+      s.y += s.vy
+      s.h += s.vh
+      const el = tugRef.current
+      if (el) {
+        el.style.setProperty('--tx', s.x.toFixed(4))
+        el.style.setProperty('--ty', s.y.toFixed(4))
+        el.style.setProperty('--h', Math.max(0, s.h).toFixed(4))
+      }
+      const moving =
+        Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.vh) > 0.0002 ||
+        Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) + Math.abs(s.th - s.h) > 0.001
+      s.raf = moving ? requestAnimationFrame(step) : 0
+    }
+    s.raf = requestAnimationFrame(step)
+  }
+  useEffect(() => () => cancelAnimationFrame(spring.current.raf), [])
+
+  // Mouse position on the stage, -0.5..0.5 each way, is the spring's target
   const tug = (e) => {
-    const el = tugRef.current
-    if (!el) return
     const r = e.currentTarget.getBoundingClientRect()
-    const x = (e.clientX - r.left) / r.width - 0.5
-    const y = (e.clientY - r.top) / r.height - 0.5
-    el.classList.add('is-held')
-    el.style.setProperty('--tx', x.toFixed(3))
-    el.style.setProperty('--ty', y.toFixed(3))
+    const s = spring.current
+    s.tx = (e.clientX - r.left) / r.width - 0.5
+    s.ty = (e.clientY - r.top) / r.height - 0.5
+    s.th = 1
+    run()
   }
   const release = () => {
-    const el = tugRef.current
-    if (!el) return
-    el.classList.remove('is-held')
-    el.style.setProperty('--tx', 0)
-    el.style.setProperty('--ty', 0)
+    const s = spring.current
+    s.tx = 0
+    s.ty = 0
+    s.th = 0
+    run()
   }
 
   const add = () => {
